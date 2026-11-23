@@ -15,21 +15,24 @@ bindsym $mod+w exec "gnome-control-center --class=floating_window wifi"
 
 # Terminal
 bindsym $mod+Return exec kitty
+bindsym $mod+Shift+Return exec kitty ~/work/bonx/bonx-next
 
 # File explorer
 bindsym $mod+n exec "nautilus -s ~/Screenshots/placeholder"
 
 # Audio output switcher
 set $speakers bluez_sink.34_75_63_DC_6D_E6.a2dp_sink
-set $headphones alsa_output.usb-Logitech_G_series_G435_Wireless_Gaming_Headset_202105190004-00.iec958-stereo
+set $card alsa_card.usb-Logitech_G_series_G435_Wireless_Gaming_Headset_202105190004-00
+set $profile output:analog-stereo+input:mono-fallback
+set $headphones alsa_output.usb-Logitech_G_series_G435_Wireless_Gaming_Headset_202105190004-00.analog-stereo
 set $source alsa_input.usb-Logitech_G_series_G435_Wireless_Gaming_Headset_202105190004-00.mono-fallback
 set $bt 34:75:63:DC:6D:E6
 
 # If that doesn't work, run this and reboot:
 # gsettings set org.gnome.settings-daemon.plugins.media-keys rotate-video-lock-static "[]"
-bindsym $mod+o exec --no-startup-id "if pactl info | grep -q $speakers; then \
-pacmd set-default-sink $headphones && pacmd set-default-source $source; else \
-pacmd set-default-sink $speakers; fi"
+bindsym $mod+o exec --no-startup-id "if pactl get-default-sink | grep -q $speakers; then \
+pactl set-card-profile $card $profile && pactl set-default-sink $headphones && pactl set-default-source $source; else \
+pactl set-default-sink $speakers; fi"
 
 bindsym $mod+b exec --no-startup-id bluetoothctl connect $bt;
 
